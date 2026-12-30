@@ -17,7 +17,7 @@ export default function Process() {
       <canvas aria-hidden="true"/>
       <img className="how-mark" src="/marks/bookends-chalk.svg" alt="" aria-hidden="true"/>
       <div className="how-captions">
-        <h2 id="how-title">How we work</h2>
+        <h2 className="poster" id="how-title">How we work</h2>
         {points.map(([title, copy], i) => <article className="how-cap" id={'step' + i} key={title}>
           <h3>{title}</h3>
           <p className="how-copy" data-decode="">{copy}</p>

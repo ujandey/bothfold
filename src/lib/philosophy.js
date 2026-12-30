@@ -10,12 +10,14 @@ const v3 = hex => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = x => x * x * (3 - 2 * x);
 const smoother = x => x * x * x * (x * (x * 6 - 15) + 10);
-const PIN = {wide: 7.4, narrow: 6.4}, WIPE = .75; // in viewport heights
+const PIN = {wide: 5, narrow: 4.6}; // in viewport heights; the section height in style.css is this plus one
+// Where the hero's two strands cross into this section, as a share of the width (see Opening.jsx).
+const STRAND_X = {wide: [.655, .675], narrow: [.92, .96]};
 
 /* ---------- scroll mapping ---------- */
 // pin progress 0..1 -> journey u 0..5 (0 overview, 1..4 stages, 5 final overview).
-// The last 8% of the pin holds the final overview.
-const INTRO = .07, HOLD = .92;
+// The last 12% of the pin holds the final overview.
+const INTRO = .07, HOLD = .88;
 const toU = p => { const t = clamp(p / HOLD); return t < INTRO ? t / INTRO : 1 + (t - INTRO) / (1 - INTRO) * 4; };
 // The camera rests at each stage for about a fifth of the scroll between stages, then travels.
 const dwell = x => { const i = Math.floor(x), f = x - i, p = clamp((f - .1) / .8); return i + smoother(p) * .7 + p * .3; };
@@ -166,7 +168,7 @@ export function initPhilosophy(section) {
   const nodeEls = [...section.querySelectorAll('.phi-node')];
   const words = [...section.querySelectorAll('.phi-title .w')];
   const reveals = [...section.querySelectorAll('[data-phi-reveal]')];
-  const wipe = section.querySelector('.phi-wipe');
+  const leadIn = section.querySelector('.phi-strands'), leadPaths = [...leadIn.children];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduce.matches) return; // the CSS list layout is the accessible version
 
@@ -275,7 +277,7 @@ export function initPhilosophy(section) {
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), tmp = new THREE.Vector3(), upA = new THREE.Vector3(0, 1, 0), upB = new THREE.Vector3();
 
   // text choreography (Web Animations, so it never waits on scroll events)
-  const ease = {out: 'cubic-bezier(.16,1,.3,1)', in: 'cubic-bezier(.55,0,1,.45)'};
+  const ease = {out: 'cubic-bezier(.22,.77,.18,1)', in: 'cubic-bezier(.55,0,1,.45)'};
   const parts = nodeEls.map(el => ({lead: el.querySelector('.phi-lead'), title: el.querySelector('.phi-t > span'), rest: [...el.querySelectorAll('.phi-body .m > span')].filter(s => !s.closest('.phi-t'))}));
   function anim(el, kf, opt) { el.getAnimations().forEach(a => a.cancel()); el.animate(kf, {fill: 'both', ...opt}); }
   const leadOn = () => narrow ? [{scale: '1 0'}, {scale: '1 1'}] : [{scale: '0 1'}, {scale: '1 1'}];
@@ -304,8 +306,7 @@ export function initPhilosophy(section) {
     // scroll -> target (re-measured every frame so layout changes above never desync it)
     view.top = section.getBoundingClientRect().top + scrollY;
     const y = scrollY - view.top;
-    const pinP = clamp(y / view.pin), wipeP = 0, // no exit wipe: the next section is dark like this one
-rev = clamp((view.h * .95 + y) / (view.h * .95));
+    const pinP = clamp(y / view.pin), rev = clamp((view.h * .95 + y) / (view.h * .95));
     const I = toU(pinP);
     if (first) { X = I; first = false; }
     X += (I - X) * (1 - Math.exp(-dt * 3.2));
@@ -317,7 +318,7 @@ rev = clamp((view.h * .95 + y) / (view.h * .95));
     span(J.keyPos, seg, lt, camPos); span(J.keyTgt, seg, lt, camTgt);
     pointer.ex += (pointer.x - pointer.ex) * (1 - Math.exp(-dt * 3)); pointer.ey += (pointer.y - pointer.ey) * (1 - Math.exp(-dt * 3));
     camera.position.copy(camPos);
-    if (!narrow) { camera.position.x += pointer.ex * .5; camera.position.y += pointer.ey * .3; }
+    if (!narrow) { const k = clamp(u); /* still at the start, so the hero's strands meet the first point */ camera.position.x += pointer.ex * .5 * k; camera.position.y += pointer.ey * .3 * k; }
     if (narrow && seg === J.keyPos.length - 2) { // final overview on phones: turn the route upright
       const k = smooth(lt);
       tmp.copy(J.routeDir); upB.lerpVectors(upA, tmp, k).normalize(); camera.up.copy(upB);
@@ -390,9 +391,18 @@ rev = clamp((view.h * .95 + y) / (view.h * .95));
     words.forEach((wd, k) => { const v = clamp(fill - k).toFixed(3); if (wd.dataset.f !== v) { wd.dataset.f = v; wd.style.setProperty('--f', v); } });
     reveals.forEach((el, k) => { const o = clamp((rev - .3 - k * .08) / .4); el.style.opacity = o.toFixed(3); el.style.transform = `translate3d(0,${((1 - o) * 12).toFixed(1)}px,0)`; });
 
-    // exit wipe into the next section
-    const wp = smoother(wipeP);
-    wipe.style.transform = `translate3d(0,${((1 - wp) * 100).toFixed(2)}%,0)`;
+    // the strands arriving from the hero run down to the first point, then fade as the camera moves in
+    const leadFade = 1 - clamp((u - .1) / .5);
+    leadIn.style.opacity = leadFade.toFixed(3);
+    if (leadFade > 0) {
+      tmp.copy(J.N[0]).project(camera);
+      const ex = (tmp.x * .5 + .5) * view.w, ey = (-tmp.y * .5 + .5) * view.h;
+      leadPaths.forEach((p, k) => {
+        const x = STRAND_X[narrow ? 'narrow' : 'wide'][k] * view.w, side = k ? 1 : -1, d = view.w * .012 * side;
+        p.setAttribute('d', `M${x.toFixed(1)} 0C${x.toFixed(1)} ${(view.h * .4 - d).toFixed(1)} ${(ex + d * 3).toFixed(1)} ${(ey - view.h * .42 + d).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+      });
+      leadIn.style.clipPath = `inset(0 0 ${((1 - clamp((rev - .35) / .55)) * 100).toFixed(1)}% 0)`;
+    }
 
     requestAnimationFrame(frame);
   }
@@ -406,5 +416,5 @@ rev = clamp((view.h * .95 + y) / (view.h * .95));
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !running) { running = true; first = true; last = performance.now(); measure(); requestAnimationFrame(frame); }
     else if (!e.isIntersecting) running = false;
-  }, {rootMargin: '10% 0px'}).observe(section);
+  }, {rootMargin: '-1px 0px'}).observe(section);
 }

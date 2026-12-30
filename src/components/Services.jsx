@@ -13,14 +13,19 @@ const services = [
 export default function Services() {
   const ref = useRef(null);
 
-  // Start the charms (and load their 3D code paths) only when the section is a screen away.
+  // Prepare the charms shortly after the page loads, while the visitor is still on the opening, so
+  // their setup never lands mid-scroll. If the section comes near before that, start at once.
   useEffect(() => {
     const section = ref.current;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !section.dataset.init) { io.disconnect(); section.dataset.init = '1'; import('../lib/charms.js').then(m => m.initCharms(section)); }
-    }, {rootMargin: '100% 0px'});
+    const init = () => {
+      io.disconnect(); clearTimeout(timer);
+      if (section.dataset.init) return;
+      section.dataset.init = '1'; import('../lib/charms.js').then(m => m.initCharms(section));
+    };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) init(); }, {rootMargin: '100% 0px'});
+    const timer = setTimeout(init, 900);
     io.observe(section);
-    return () => io.disconnect();
+    return () => { io.disconnect(); clearTimeout(timer); };
   }, []);
 
   return <section id="services" aria-labelledby="services-title" ref={ref}>

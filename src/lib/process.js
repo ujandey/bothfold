@@ -14,8 +14,8 @@ const DEPTH_STEP = 1150;              // z distance between formations
 const X_OFFSET = [0, -.1, .1, -.06, 0]; // formation centres, in viewport widths
 // Scroll choreography, in stage heights from the section top.
 const IN_FROM = -.7, IN_TO = .2;      // gather the first formation while the section arrives
-const TRAVEL_FROM = .3, BEAT = 1.1;   // then one beat of scroll per formation
-const HOLD = .35, OUT = .8;           // rest on the last formation, then the wind takes it
+const TRAVEL_FROM = .25, BEAT = .65;  // then one beat of scroll per formation
+const HOLD = .25, OUT = .4;           // rest on the last formation, then the wind takes it
 
 /* ---------- shaders (ported from the reference renderer, recoloured) ---------- */
 const noise = `
@@ -47,7 +47,7 @@ const pointVert = `
 attribute vec3 aPos; attribute float aAlpha; attribute float aDrift; attribute vec4 aSeed; attribute float aOff;
 uniform float uTime, uScatter, uPixelRatio, uPointScale, uRepel, uFocus, uAperture, uDepth, uFall, uDolly;
 uniform vec2 uCam, uMouse, uResolution, uWind;
-varying float vAlpha, vTint, vBokeh, vFlare;
+varying float vAlpha, vTint, vBokeh, vFlare, vLoose;
 ${noise}
 vec2 curl(vec2 q, float t){
   float e=.12;
@@ -57,7 +57,7 @@ vec2 curl(vec2 q, float t){
 }
 void main(){
   vec3 p = aPos;
-  float drift = aDrift;
+  float drift = aDrift; vLoose = 0.;
   // Early out: a formation particle far down the fog or well behind the camera cannot be seen, even
   // allowing for the wind's reach, so skip all the noise work for it (most of the field at any moment).
   if (drift == 0.) {
@@ -76,14 +76,15 @@ void main(){
   float order = sweep * .65 + aSeed.y * .35;
   float s = clamp(uScatter * 1.8 - order * .8, 0., 1.);
   float g = 1. - pow(1. - s, 2.8);
+  vLoose = drift > 0. ? .55 : g;
   vec2 q = p.xy * .0017;
   float tt = uTime * .045 + aSeed.x * .35;
   float reach = .3 + aSeed.z * .9 + aSeed.w * .6;
   if (g > 0.) {
-    vec2 flow = uWind * (.45 + aSeed.w * .9) + curl(q, tt) * 150.;
-    flow += vec2(snoise(vec3(q * 4., tt + 3.)), snoise(vec3(q * 4. + 9., tt + 5.))) * 70. * g;
+    vec2 flow = uWind * (.45 + aSeed.w * .9) + curl(q, tt) * 95.;
+    flow += vec2(snoise(vec3(q * 4., tt + 3.)), snoise(vec3(q * 4. + 9., tt + 5.))) * 45. * g;
     p.xy += flow * g * reach;
-    p.z += (snoise(vec3(q * 2. + 17., tt)) * 520. - 160.) * g * reach;
+    p.z += (snoise(vec3(q * 2. + 17., tt)) * 340. - 110.) * g * reach;
   }
   // Barely-there life, for the atmosphere only: letters hold their exact shape.
   if (drift > 0.) p.xy += vec2(snoise(vec3(p.xy * .004, uTime * .1 + aSeed.x * 4.)),
@@ -118,7 +119,7 @@ void main(){
 
 const pointFrag = `
 uniform vec3 uColA, uColB, uColFlare;
-varying float vAlpha, vTint, vBokeh, vFlare;
+varying float vAlpha, vTint, vBokeh, vFlare, vLoose;
 void main(){
   vec2 c = gl_PointCoord - .5; float r = length(c);
   float soft = smoothstep(.5, .05, r);
@@ -131,7 +132,8 @@ void main(){
   }
   a *= vAlpha;
   if (a < .002) discard;
-  vec3 color = mix(uColA, uColB, smoothstep(.55, 1., vTint) + vBokeh * .25);
+  // Loose particles carry the two strand colours; they turn chalk as they settle into a word.
+  vec3 color = mix(uColA, mix(uColB, uColFlare, step(.5, vTint)), vLoose);
   color = mix(color, uColFlare, vFlare);
   gl_FragColor = vec4(color * a, a);
 }`;
@@ -186,7 +188,7 @@ function sample(ctx, w, h, step) {
   const {data} = ctx.getImageData(0, 0, w, h), xy = [], wt = [];
   for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
     const l = data[(Math.round(y) * w + Math.round(x)) * 4] / 255;
-    if (l < .25) continue;
+    if (l < .5) continue;
     // sub-step jitter only: breaks up the grid without moving points off the glyph outline
     xy.push(x + (Math.random() - .5) * step * .5 - w / 2, h / 2 - (y + (Math.random() - .5) * step * .5)); wt.push(l);
   }
@@ -201,12 +203,14 @@ function wrap(ctx, text, max) {
   if (line) lines.push(line);
   return lines;
 }
-// Text in the site's heading cut (Anybody 680, wdth 83, -0.033em), as the h2/h3 styles set it.
+// Text in the site's poster cut (wdth 61, uppercase), drawn lighter and wider-spaced than
+// .poster (800) because particles fill in the narrow gaps and counters of the full weight.
 function textShape(text, w, h, size, maxWidth, family) {
   const ctx = canvas2d(w, h);
-  ctx.font = `680 ${size}px ${family}`; ctx.letterSpacing = `${-.033 * size}px`;
+  text = text.toUpperCase();
+  ctx.font = `600 ${size}px ${family}`; ctx.letterSpacing = `${.045 * size}px`;
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const lines = wrap(ctx, text, maxWidth), lead = size * .98, top = h / 2 - (lines.length - 1) * lead / 2;
+  const lines = wrap(ctx, text, maxWidth), lead = size * .93, top = h / 2 - (lines.length - 1) * lead / 2;
   lines.forEach((l, i) => ctx.fillText(l, w / 2, top + i * lead));
   return {...sample(ctx, w, h, 2), bottom: (lines.length - 1) * lead / 2 + size * .42};
 }
@@ -277,7 +281,7 @@ export function initProcess(section) {
     uTime: {value: 0}, uScatter: {value: 1}, uPixelRatio: {value: 1}, uPointScale: {value: 1}, uRepel: {value: .25},
     uFocus: {value: 240}, uAperture: {value: .022}, uDepth: {value: 1000}, uFall: {value: 9}, uDolly: {value: 0},
     uCam: {value: new THREE.Vector2()}, uMouse: {value: new THREE.Vector2(99999, 99999)}, uResolution: {value: new THREE.Vector2(1, 1)},
-    uWind: {value: new THREE.Vector2(240, 10)},
+    uWind: {value: new THREE.Vector2(150, 8)},
     uColA: {value: rgb(HEX.chalk)}, uColB: {value: rgb(HEX.verdigris)}, uColFlare: {value: rgb(HEX.pollen)}
   };
   const material = new THREE.ShaderMaterial({vertexShader: pointVert, fragmentShader: pointFrag, uniforms, transparent: true, depthTest: false, depthWrite: false,
@@ -321,7 +325,7 @@ export function initProcess(section) {
     Object.assign(camera, {left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2}); camera.updateProjectionMatrix();
     uniforms.uPixelRatio.value = ratio; uniforms.uDepth.value = 1.1 * Math.max(w, h); uniforms.uResolution.value.set(w, h);
     uniforms.uAperture.value = w < 768 ? .016 : .022;
-    uniforms.uPointScale.value = w < 768 ? 1.3 : 1; // phones: slightly heavier points keep wrapped titles legible
+    uniforms.uPointScale.value = w < 768 ? 1.2 : 1.35;
     post.uniforms.uResolution.value.set(pw, ph);
     return [w, h];
   }
@@ -335,9 +339,9 @@ export function initProcess(section) {
       for (const r of rules) if (r instanceof CSSFontFaceRule && /anybody/i.test(r.style.getPropertyValue('font-family'))) src = r.style.getPropertyValue('src');
     }
     try {
-      // A face pinned to wdth 83: canvas text cannot set font-variation-settings, but a variable
-      // face clamps the requested stretch to its descriptor, so this draws the heading cut exactly.
-      const face = new FontFace('BothfoldHeading', src || 'url(/fonts/anybody-latin-standard-normal.woff2)', {weight: '100 900', stretch: '83%'});
+      // A face pinned to wdth 61: canvas text cannot set font-variation-settings, but a variable
+      // face clamps the requested stretch to its descriptor, so this draws the poster cut exactly.
+      const face = new FontFace('BothfoldHeading', src || 'url(/fonts/anybody-latin-standard-normal.woff2)', {weight: '100 900', stretch: '61%'});
       await face.load(); document.fonts.add(face); family = 'BothfoldHeading';
     } catch { await document.fonts.ready; family = 'Anybody'; }
     return family;
@@ -350,9 +354,8 @@ export function initProcess(section) {
     const fam = await loadFont();
     if (mark && !mark.complete) await new Promise(r => { mark.onload = mark.onerror = r; });
     const narrow = w < 768;
-    const size = Math.min(w * (narrow ? .16 : .1), 150);
-    // Steps are set a touch smaller than the heading on wide screens; on phones they wrap at full size, as the reference does.
-    const shapes = words.map((t, i) => textShape(t, w, h, i === 0 || narrow ? size : size * .8, narrow ? .86 * w : .9 * w, fam));
+    const size = Math.min(w * (narrow ? .215 : .12), 200);
+    const shapes = words.map((t, i) => textShape(t, w, h, size, narrow ? .86 * w : .9 * w, fam));
     if (mark && mark.naturalWidth) shapes.push({...imageShape(mark, w, h, Math.min(.5 * w, .42 * h)), icon: true});
     const pos = geometry.getAttribute('aPos').array, alpha = geometry.getAttribute('aAlpha').array, drift = geometry.getAttribute('aDrift').array, off = geometry.getAttribute('aOff').array;
     const t = {xy: new Float32Array(2 * n), z: new Float32Array(n), alpha, drift};
@@ -396,7 +399,7 @@ export function initProcess(section) {
   let top = 0, vh = 1;
   const measure = () => { top = section.getBoundingClientRect().top + scrollY; vh = stage.clientHeight || innerHeight; };
   // Travel eases out of and into each formation so a word sits in the focal plane when the scroll rests near it.
-  const dwell = u => { const i = Math.floor(u), f = u - i; return i + smoother(clamp((f - .2) / .6)); };
+  const dwell = u => { const i = Math.floor(u), f = u - i; return i + smoother(clamp((f - .25) / .5)); };
   function targets() {
     const y = (scrollY - top) / vh;
     const gather = smoother(clamp((y - IN_FROM) / (IN_TO - IN_FROM)));

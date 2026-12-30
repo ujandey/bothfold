@@ -1,4 +1,4 @@
-// Our services: five brand charms hanging from a steel chain.
+// Our services: five brand charms hanging from a two-colour chain.
 // Real-time three.js: chrome + enamel materials lit by a studio environment,
 // verlet physics for the chain, pointer push / drag / tap to swing.
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ const BD_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 141 100"><p
 const M = {
   chrome: new THREE.MeshPhysicalMaterial({color:0xeceae6, metalness:1, roughness:.13}),
   steel: new THREE.MeshPhysicalMaterial({color:0xc4c8c6, metalness:1, roughness:.24}),
+  link: new THREE.MeshPhysicalMaterial({color:0xffffff, metalness:.85, roughness:.24}), // tinted per link
   glass: new THREE.MeshPhysicalMaterial({color:'#03100d', metalness:.2, roughness:.05, clearcoat:1, clearcoatRoughness:.02}),
 };
 const cache = {};
@@ -193,10 +194,14 @@ export async function initCharms(section) {
 
   const MAIN = [.82, .36, .11], SMALL = [.2, .12, .042];
   const PITCH = pitchOf(...MAIN), SP = pitchOf(...SMALL);
-  const mainMat = M.steel, maxMain = 80, maxSmall = 80;
+  const mainMat = M.link, maxMain = 80, maxSmall = 80;
   const mainLinks = new THREE.InstancedMesh(linkGeo(...MAIN), mainMat, maxMain);
   const smallLinks = new THREE.InstancedMesh(linkGeo(...SMALL), M.chrome, maxSmall);
   for (const m of [mainLinks, smallLinks]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); }
+
+  // the two strands, linked: verdigris (design) and pollen (engineering) alternate along the chain
+  const strand = [new THREE.Color(C.verdigris), new THREE.Color(C.pollen)];
+  for (let i = 0; i < maxMain; i++) mainLinks.setColorAt(i, strand[i % 2]);
 
   const charms = [];
   for (const [i, b] of BUILDERS.entries()) {
@@ -215,7 +220,7 @@ export async function initCharms(section) {
   function layout() {
     const w = section.clientWidth, h = section.clientHeight, aspect = w / h;
     const mobile = w < 801, t = Math.tan(THREE.MathUtils.degToRad(15));
-    const Wv = mobile ? 9.8 : 21, minH = mobile ? 0 : 11.6;
+    const Wv = mobile ? 9.8 : 22.5, minH = mobile ? 0 : 14.2;
     const dist = Math.max(Wv / (2 * t * aspect), minH / (2 * t));
     camera.aspect = aspect; camera.position.set(0, 0, dist); camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
@@ -228,7 +233,7 @@ export async function initCharms(section) {
     P = []; cons = []; rope = [];
     const {Wv, Hv, mobile} = view;
     const xL = -Wv / 2 - 1.4, xR = Wv / 2 + 1.4, span = xR - xL;
-    const yTop = Hv / 2 - Hv * (mobile ? .19 : .15), sag = Hv * (mobile ? .08 : .17);
+    const yTop = Hv / 2 - Hv * (mobile ? .19 : .24), sag = Hv * (mobile ? .08 : .13);
     const N = Math.min(maxMain, Math.ceil((span + 8 * sag * sag / (3 * span)) / PITCH));
     for (let i = 0; i <= N; i++) {
       const u = i / N; rope.push(part(xL + span * u, yTop - 4 * sag * u * (1 - u), i === 0 || i === N ? 0 : 1));
@@ -291,10 +296,10 @@ export async function initCharms(section) {
     for (let i = 0; i < rope.length - 1; i++) placeLink(mainLinks, i, P[rope[i]].p, P[rope[i + 1]].p, i % 2 ? Math.PI / 2 : .12);
     mainLinks.count = rope.length - 1; mainLinks.instanceMatrix.needsUpdate = true;
     let n = 0;
-    // room for the description cards: the part of the section that is on screen, above the menu on mobile
+    // room for the description cards: the part of the section that is on screen, above the menu
     const box = section.getBoundingClientRect(), pad = view.mobile ? 12 : 20;
     const top = Math.max(0, -box.top) + pad;
-    const bottom = Math.min(view.h, innerHeight - box.top, view.mobile ? list.getBoundingClientRect().top - box.top : Infinity) - pad;
+    const bottom = Math.min(view.h, innerHeight - box.top, list.getBoundingClientRect().top - box.top) - pad;
     const sizes = cards.map(el => [el.offsetWidth, el.offsetHeight]);
     charms.forEach((c, j) => {
       for (let i = 0; i < c.ids.length - 1; i++) placeLink(smallLinks, n++, P[c.ids[i]].p, P[c.ids[i + 1]].p, (i + j) % 2 ? 0 : Math.PI / 2);
@@ -369,7 +374,10 @@ export async function initCharms(section) {
     draw(); requestAnimationFrame(frame);
   }
   const start = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+  // compile in parallel where the browser can, then draw once, before the loop or observers start
+  layout();
+  try { await renderer.compileAsync(scene, camera); } catch { /* the draw below compiles instead */ }
+  await idle(); draw();
   new IntersectionObserver(([e]) => { e.isIntersecting ? start() : (running = false); }, {rootMargin: '120px'}).observe(section);
   new ResizeObserver(() => { layout(); draw(); }).observe(section);
-  layout(); renderer.compile(scene, camera); draw();
 }

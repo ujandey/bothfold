@@ -1,4 +1,5 @@
 import {useRef, useState} from 'react';
+import Fold from './Fold.jsx';
 
 const email = import.meta.env.PUBLIC_STUDIO_EMAIL?.trim();
 const EMPTY = 'Write a few lines about the project to prepare a brief.';
@@ -43,6 +44,12 @@ export default function Brief() {
         </aside>
       </form>
     </section>
-    <footer><img width="459" height="100" src="/marks/bothfold-pool.svg" alt="bothfold"/></footer>
+    <Fold to="morello"/>
+    <footer>
+      <svg className="closing" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path className="s-design" d="M12 0 C12 60 50 30 50 100"/><path className="s-eng" d="M88 0 C88 60 50 30 50 100"/>
+      </svg>
+      <img width="459" height="100" src="/marks/bothfold-pool.svg" alt="bothfold"/>
+    </footer>
   </>;
 }

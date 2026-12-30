@@ -18,8 +18,9 @@ export default function Philosophy() {
     <div className="phi-stage">
       <canvas aria-hidden="true"/>
       <div className="phi-grid" aria-hidden="true"/>
+      <svg className="phi-strands" aria-hidden="true"><path className="s-design"/><path className="s-eng"/></svg>
       <div className="phi-head">
-        <h2 className="phi-title" id="phi-title">{title.map(([w, c], i) => <Fragment key={i}><span className={c ? 'w ' + c : 'w'}>{w}</span>{i === 2 ? <br/> : ' '}</Fragment>)}</h2>
+        <h2 className="phi-title poster" id="phi-title">{title.map(([w, c], i) => <Fragment key={i}><span className={c ? 'w ' + c : 'w'}>{w}</span>{i === 2 ? <br/> : ' '}</Fragment>)}</h2>
       </div>
       <ol className="phi-nodes">
         {stages.map((s, i) => <li className="phi-node" key={s.t}>
@@ -32,7 +33,6 @@ export default function Philosophy() {
           </div>
         </li>)}
       </ol>
-      <div className="phi-wipe" aria-hidden="true"/>
     </div>
   </section>;
 }

@@ -5,6 +5,7 @@ import Services from './components/Services.jsx';
 import Philosophy from './components/Philosophy.jsx';
 import Process from './components/Process.jsx';
 import Brief from './components/Brief.jsx';
+import Fold from './components/Fold.jsx';
 
 export default function App() {
   return <>
@@ -12,10 +13,13 @@ export default function App() {
     <Header/>
     <main id="main">
       <Opening/>
-      <Work/>
-      <Services/>
       <Philosophy/>
+      <Fold to="verdigris"/>
+      <Work/>
+      <Fold to="ink"/>
+      <Services/>
       <Process/>
+      <Fold to="pollen"/>
       <Brief/>
     </main>
   </>;
