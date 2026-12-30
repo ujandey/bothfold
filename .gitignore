@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.DS_Store
+
+# Local brand originals and tooling, not part of the site
+*.pdf
+*.zip
+.agents/
+skills-lock.json
