@@ -128,7 +128,7 @@ footer{padding:4vw var(--g) var(--g);background:var(--morello);color:var(--verdi
 /* with WebGL: a card opens under the charm */
 .live .svc-tags li{position:absolute;left:0;top:0;z-index:3;width:0;height:0;will-change:transform;pointer-events:none}
 .live .svc-tags div{position:absolute;left:0;top:0;width:max-content;max-width:19em;transform:translate(-50%,-8px) scale(.96);transform-origin:50% 0;padding:.95em 1.15em 1.05em;border-radius:1.1em;background:var(--chalk);color:var(--ink);box-shadow:0 1.2em 2.5em rgba(0,0,0,.35);opacity:0;transition:opacity .22s,transform .32s var(--ease)}
-.live .svc-tags div:before{content:'';position:absolute;left:50%;top:-6px;width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.live .svc-tags div:before{content:'';position:absolute;left:calc(50% + var(--tip,0px));top:-6px;width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
 .live .svc-tags li.hot div,.live .svc-tags li.open div{opacity:1;transform:translate(-50%,0)}
 .live .svc-tags li.open div{background:var(--pollen)}
 @media(max-width:800px){

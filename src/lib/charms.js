@@ -173,6 +173,7 @@ export async function initCharms(section) {
   const canvas = section.querySelector('canvas');
   const tags = [...section.querySelectorAll('.svc-tags li')];
   const navs = [...section.querySelectorAll('.svc-list button')];
+  const cards = tags.map(t => t.firstElementChild), list = section.querySelector('.svc-list');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'}); }
   catch { return; }
@@ -290,6 +291,11 @@ export async function initCharms(section) {
     for (let i = 0; i < rope.length - 1; i++) placeLink(mainLinks, i, P[rope[i]].p, P[rope[i + 1]].p, i % 2 ? Math.PI / 2 : .12);
     mainLinks.count = rope.length - 1; mainLinks.instanceMatrix.needsUpdate = true;
     let n = 0;
+    // room for the description cards: the part of the section that is on screen, above the menu on mobile
+    const box = section.getBoundingClientRect(), pad = view.mobile ? 12 : 20;
+    const top = Math.max(0, -box.top) + pad;
+    const bottom = Math.min(view.h, innerHeight - box.top, view.mobile ? list.getBoundingClientRect().top - box.top : Infinity) - pad;
+    const sizes = cards.map(el => [el.offsetWidth, el.offsetHeight]);
     charms.forEach((c, j) => {
       for (let i = 0; i < c.ids.length - 1; i++) placeLink(smallLinks, n++, P[c.ids[i]].p, P[c.ids[i + 1]].p, (i + j) % 2 ? 0 : Math.PI / 2);
       const hook = P[c.hook].p, com = P[c.comId].p;
@@ -297,8 +303,10 @@ export async function initCharms(section) {
       c.g.position.copy(hook); c.g.quaternion.copy(_q);
       // description card under the charm, kept on screen
       _v.copy(hook).addScaledVector(_d, -(c.h * c.s + .3)).project(camera);
-      const edge = view.mobile ? 118 : 190;
-      const x = Math.min(view.w - edge, Math.max(edge, (_v.x + 1) / 2 * view.w)), y = Math.min(view.h - (view.mobile ? 250 : 190), (1 - _v.y) / 2 * view.h);
+      const [cw, ch] = sizes[j], edge = cw / 2 + pad, px = (_v.x + 1) / 2 * view.w;
+      const x = Math.max(edge, Math.min(view.w - edge, px)), y = Math.max(top, Math.min(bottom - ch, (1 - _v.y) / 2 * view.h));
+      const tip = cw / 2 - 26; // the pointer follows the charm when the card is pushed sideways
+      cards[j].style.setProperty('--tip', Math.max(-tip, Math.min(tip, px - x)).toFixed(1) + 'px');
       tags[j].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     });
     smallLinks.count = n; smallLinks.instanceMatrix.needsUpdate = true;
