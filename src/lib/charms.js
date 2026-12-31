@@ -1,4 +1,4 @@
-// Our services: five brand charms hanging from a two-colour chain.
+// Our services: four brand charms hanging from a two-colour chain.
 // Real-time three.js: chrome + enamel materials lit by a studio environment,
 // verlet physics for the chain, pointer push / drag / tap to swing.
 import * as THREE from 'three';
@@ -52,7 +52,7 @@ function bdMark(width, depth, mat) {
   const s = width / 141, g = new THREE.Group();
   for (const sh of bdShapes) {
     const geo = new THREE.ExtrudeGeometry(sh, {depth: depth / s, bevelEnabled: true, bevelThickness: 2, bevelSize: 1.6, bevelOffset: -1.6, bevelSegments: 3, curveSegments: 12});
-    geo.translate(-70.5, -50, 0); geo.scale(s, -s, s);
+    geo.translate(-70.5, -50, -depth / s); geo.rotateX(Math.PI); geo.scale(s, s, s); // turned over, not mirrored, so faces point outwards
     g.add(mesh(geo, mat));
   }
   return g;
@@ -68,19 +68,10 @@ class Stadium extends THREE.Curve {
     const a = -Math.PI / 2 - d / r; return t.set(-s / 2 + r * Math.cos(a), r * Math.sin(a), 0);
   }
 }
-class Shackle extends THREE.Curve { // U shape, legs down, apex at y = 0
-  constructor(r, leg) { super(); this.r = r; this.leg = leg; }
-  getPoint(u, t = new V()) {
-    const {r, leg} = this, P = 2 * leg + Math.PI * r; let d = u * P;
-    if (d < leg) return t.set(-r, -r - leg + d, 0); d -= leg;
-    if (d < Math.PI * r) { const a = Math.PI - d / r; return t.set(r * Math.cos(a), -r + r * Math.sin(a), 0); } d -= Math.PI * r;
-    return t.set(r, -r - d, 0);
-  }
-}
 function linkGeo(s, r, t) { return new THREE.TubeGeometry(new Stadium(s, r), 72, t, 14, true); }
 const pitchOf = (s, r, t) => s + 2 * r - 2 * t;
 
-/* ---------- the five charms (origin = hook point, body hangs along -Y) ---------- */
+/* ---------- the four charms (origin = hook point, body hangs along -Y) ---------- */
 function websites() {
   const g = new THREE.Group(); g.add(jumpRing());
   const W = 2.5, H = 1.95, body = mesh(extrude(rr(W, H, .28), .2, .07), M.chrome);
@@ -115,22 +106,17 @@ function products() {
   body.add(back);
   return {g, com: .2 + H / 2, h: .2 + H, w: W};
 }
-function media() {
+function branding() { // the compact mark on a coin
   const g = new THREE.Group(); g.add(jumpRing());
-  const R = 1.1, T = .13, pts = [new THREE.Vector2(0, -T)];
+  const R = 1.15, T = .13, pts = [new THREE.Vector2(0, -T)];
   for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; pts.push(new THREE.Vector2(R - T + T * Math.sin(a), -T * Math.cos(a))); }
   pts.push(new THREE.Vector2(0, T));
   const coin = mesh(new THREE.LatheGeometry(pts, 96), M.chrome); coin.rotation.x = Math.PI / 2;
   const body = new THREE.Group(); body.position.y = -.2 - R; body.add(coin); g.add(body);
   const f = new THREE.Group(); f.position.z = T;
-  const disc = mesh(new THREE.CylinderGeometry(R - .2, R - .2, .02, 72), M.glass); disc.rotation.x = Math.PI / 2; disc.position.z = .004; f.add(disc);
-  const rim = mesh(new THREE.TorusGeometry(R - .18, .05, 16, 96), M.chrome); f.add(rim);
-  const track = mesh(new THREE.TorusGeometry(.72, .018, 10, 96), enamel(C.chalk)); track.position.z = .02; f.add(track);
-  const prog = mesh(new THREE.TorusGeometry(.72, .045, 16, 96, Math.PI * 1.35), enamel(C.verdigris));
-  prog.rotation.set(Math.PI, 0, -Math.PI / 2); prog.position.z = .025; f.add(prog);
-  const knob = dome(f, .09, M.chrome, 0, 0, .04); knob.position.set(Math.cos(Math.PI / 2 - Math.PI * 1.35) * .72, Math.sin(Math.PI / 2 - Math.PI * 1.35) * .72, .05);
-  const tri = new THREE.Shape(); tri.moveTo(-.2, .3); tri.lineTo(.32, 0); tri.lineTo(-.2, -.3); tri.closePath();
-  deco(f, tri, .06, .05, enamel(C.pollen), 0, 0, .006);
+  const disc = mesh(new THREE.CylinderGeometry(R - .2, R - .2, .02, 72), enamel(C.pollen)); disc.rotation.x = Math.PI / 2; disc.position.z = .004; f.add(disc);
+  f.add(mesh(new THREE.TorusGeometry(R - .18, .05, 16, 96), M.chrome));
+  const mark = bdMark(1.3, .06, lacquer(C.morello)); mark.position.z = .02; f.add(mark);
   twoSided(body, f);
   return {g, com: .2 + R, h: .2 + 2 * R, w: 2 * R};
 }
@@ -146,35 +132,16 @@ function software() {
   for (const z of [.21, -.21]) { const l = mesh(new THREE.TubeGeometry(line, 40, .035, 10), M.chrome); l.position.z = z; body.add(l); }
   return {g, com: .2 + H / 2, h: .2 + H, w: W};
 }
-function privacy() {
-  const g = new THREE.Group();
-  const sr = .52, leg = .42, shackle = mesh(new THREE.TubeGeometry(new Shackle(sr, leg), 80, .12, 18), M.chrome);
-  shackle.position.y = -.12; g.add(shackle);
-  const W = 1.75, H = 1.45, top = -.12 - sr - leg + .14;
-  const body = mesh(extrude(rr(W, H, .3), .46, .08), lacquer(C.pollen)); body.position.y = top - H / 2; g.add(body);
-  const f = new THREE.Group(); f.position.z = .31;
-  const esc = mesh(new THREE.CylinderGeometry(.27, .27, .04, 56), M.chrome); esc.rotation.x = Math.PI / 2; esc.position.set(0, -.08, .02); f.add(esc);
-  const hole = mesh(new THREE.CylinderGeometry(.085, .085, .02, 32), M.glass); hole.rotation.x = Math.PI / 2; hole.position.set(0, -.02, .045); f.add(hole);
-  deco(f, rr(.09, .2, .03), .005, .006, M.glass, 0, -.16, .035);
-  const star = new THREE.Shape();
-  for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + i * Math.PI / 4, r = i % 2 ? .045 : .16; star[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
-  star.closePath();
-  deco(f, star, .03, .015, M.chrome, .52, .4, 0);
-  body.add(f);
-  const back = new THREE.Group(); back.position.z = -.31; back.rotation.y = Math.PI;
-  const mark = bdMark(.95, .05, lacquer(C.morello)); mark.position.set(0, 0, .03); back.add(mark); body.add(back);
-  return {g, com: -top + H / 2 - .2, h: -top + H, w: W};
-}
-const BUILDERS = [websites, products, media, software, privacy];
+const BUILDERS = [websites, branding, software, products]; // same order as services.js
 
 /* ---------- scene ---------- */
 const idle = () => new Promise(r => (window.requestIdleCallback || setTimeout)(() => r(), {timeout: 120}));
 
 export async function initCharms(section) {
   const canvas = section.querySelector('canvas');
-  const tags = [...section.querySelectorAll('.svc-tags li')];
-  const navs = [...section.querySelectorAll('.svc-list button')];
-  const cards = tags.map(t => t.firstElementChild), list = section.querySelector('.svc-list');
+  const tags = [...section.querySelectorAll('.chm-tags li')];
+  const navs = [...section.querySelectorAll('.chm-list button')];
+  const cards = tags.map(t => t.firstElementChild), list = section.querySelector('.chm-list');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'}); }
   catch { return; }
@@ -218,29 +185,40 @@ export async function initCharms(section) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   function layout() {
-    const w = section.clientWidth, h = section.clientHeight, aspect = w / h;
+    const w = canvas.clientWidth, h = canvas.clientHeight, aspect = w / h;
     const mobile = w < 801, t = Math.tan(THREE.MathUtils.degToRad(15));
+    if (view.w === w && view.h === h) return; // already fitted; resetting the camera here would undo it
     const Wv = mobile ? 9.8 : 22.5, minH = mobile ? 0 : 14.2;
     const dist = Math.max(Wv / (2 * t * aspect), minH / (2 * t));
     camera.aspect = aspect; camera.position.set(0, 0, dist); camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    const rebuild = view.w !== w || view.mobile !== mobile;
     Object.assign(view, {w, h, mobile, Hv: 2 * dist * t, Wv: 2 * dist * t * aspect});
-    if (rebuild) build();
+    // Keep the charms clear of the names and, on phones, of the description that opens above the names:
+    // on short screens, move the camera back until the lowest charm fits.
+    section.style.setProperty('--names', list.offsetHeight + 'px');
+    const box = section.getBoundingClientRect().top;
+    const limit = list.getBoundingClientRect().top - box - (mobile ? 20 + Math.max(...cards.map(el => el.offsetHeight)) : 14);
+    build();
+    for (let k = 0; k < 9 && lowest() > limit; k++) {
+      camera.position.z *= 1.1; camera.updateMatrixWorld();
+      Object.assign(view, {Hv: 2 * camera.position.z * t, Wv: 2 * camera.position.z * t * aspect}); build();
+    }
   }
+  const _low = new V();
+  const lowest = () => Math.max(...charms.map(c => { _low.copy(P[c.hook].p); _low.y -= c.h * c.s; camera.updateMatrixWorld(); return (1 - _low.project(camera).y) / 2 * view.h; }));
 
   function build() {
     P = []; cons = []; rope = [];
     const {Wv, Hv, mobile} = view;
     const xL = -Wv / 2 - 1.4, xR = Wv / 2 + 1.4, span = xR - xL;
-    const yTop = Hv / 2 - Hv * (mobile ? .19 : .24), sag = Hv * (mobile ? .08 : .13);
+    const yTop = Hv / 2 - Hv * (mobile ? .165 : .24), sag = Hv * (mobile ? .08 : .13);
     const N = Math.min(maxMain, Math.ceil((span + 8 * sag * sag / (3 * span)) / PITCH));
     for (let i = 0; i <= N; i++) {
       const u = i / N; rope.push(part(xL + span * u, yTop - 4 * sag * u * (1 - u), i === 0 || i === N ? 0 : 1));
       if (i) cons.push([rope[i - 1], rope[i], PITCH, 0]);
     }
-    const at = mobile ? [.265, .382, .5, .618, .735] : [.2, .35, .5, .65, .8];
-    const lens = mobile ? [1, 8, 1, 8, 1] : [3, 6, 2, 7, 3];
+    const at = mobile ? [.27, .42, .58, .73] : [.21, .4, .6, .79];
+    const lens = mobile ? [1, 8, 1, 8] : [3, 5, 2, 5];
     const s = mobile ? .94 : 1.22;
     charms.forEach((c, j) => {
       const k = Math.round(N * at[j]), a = P[rope[k]].p; let prev = rope[k];
@@ -291,28 +269,15 @@ export async function initCharms(section) {
     _q.setFromUnitVectors(X, _d); _r.setFromAxisAngle(X, roll); _q.multiply(_r);
     inst.setMatrixAt(i, _m.compose(_mid, _q, ONE));
   }
-  const _v = new V();
   function draw() {
     for (let i = 0; i < rope.length - 1; i++) placeLink(mainLinks, i, P[rope[i]].p, P[rope[i + 1]].p, i % 2 ? Math.PI / 2 : .12);
     mainLinks.count = rope.length - 1; mainLinks.instanceMatrix.needsUpdate = true;
     let n = 0;
-    // room for the description cards: the part of the section that is on screen, above the menu
-    const box = section.getBoundingClientRect(), pad = view.mobile ? 12 : 20;
-    const top = Math.max(0, -box.top) + pad;
-    const bottom = Math.min(view.h, innerHeight - box.top, list.getBoundingClientRect().top - box.top) - pad;
-    const sizes = cards.map(el => [el.offsetWidth, el.offsetHeight]);
     charms.forEach((c, j) => {
       for (let i = 0; i < c.ids.length - 1; i++) placeLink(smallLinks, n++, P[c.ids[i]].p, P[c.ids[i + 1]].p, (i + j) % 2 ? 0 : Math.PI / 2);
       const hook = P[c.hook].p, com = P[c.comId].p;
       _d.subVectors(hook, com).normalize(); _q.setFromUnitVectors(Y, _d); _r.setFromAxisAngle(Y, c.yaw); _q.multiply(_r);
       c.g.position.copy(hook); c.g.quaternion.copy(_q);
-      // description card under the charm, kept on screen
-      _v.copy(hook).addScaledVector(_d, -(c.h * c.s + .3)).project(camera);
-      const [cw, ch] = sizes[j], edge = cw / 2 + pad, px = (_v.x + 1) / 2 * view.w;
-      const x = Math.max(edge, Math.min(view.w - edge, px)), y = Math.max(top, Math.min(bottom - ch, (1 - _v.y) / 2 * view.h));
-      const tip = cw / 2 - 26; // the pointer follows the charm when the card is pushed sideways
-      cards[j].style.setProperty('--tip', Math.max(-tip, Math.min(tip, px - x)).toFixed(1) + 'px');
-      tags[j].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     });
     smallLinks.count = n; smallLinks.instanceMatrix.needsUpdate = true;
     renderer.render(scene, camera);
@@ -364,6 +329,10 @@ export async function initCharms(section) {
   });
   section.addEventListener('keydown', e => { if (e.key === 'Escape' && open >= 0) setOpen(open); });
 
+  // /services/#branding opens that service, from a link elsewhere or in this page's footer
+  const fromHash = () => { const i = tags.findIndex(t => '#' + t.id === location.hash); if (i >= 0 && i !== open) { kick(i); setOpen(i); } };
+  addEventListener('hashchange', fromHash);
+
   /* loop */
   let running = false, last = 0, acc = 0, time = 0;
   function frame(now) {
@@ -377,7 +346,7 @@ export async function initCharms(section) {
   // compile in parallel where the browser can, then draw once, before the loop or observers start
   layout();
   try { await renderer.compileAsync(scene, camera); } catch { /* the draw below compiles instead */ }
-  await idle(); draw();
+  await idle(); draw(); fromHash();
   new IntersectionObserver(([e]) => { e.isIntersecting ? start() : (running = false); }, {rootMargin: '120px'}).observe(section);
   new ResizeObserver(() => { layout(); draw(); }).observe(section);
 }

@@ -1,4 +1,5 @@
 import {useEffect, useRef} from 'react';
+import {services} from '../lib/services.js';
 
 // As the hero scrolls away, --scroll (0..1) pulls "Design ×" and "Engineering" apart (see style.css).
 export default function Opening() {
@@ -40,5 +41,6 @@ export default function Opening() {
       </g>
     </svg>
     <h1 className="poster"><span className="design">Design <span className="cross">×</span></span> <span className="engineering">Engineering</span></h1>
+    <ul className="offer poster" aria-label="What we do">{services.map(s => <li key={s.slug}><a href={'/services/#' + s.slug}>{s.title}</a></li>)}</ul>
   </section>;
 }

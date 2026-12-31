@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 
-export default function Header() {
+// Links work from both pages: the home page (/) and the Services page (/services/).
+export default function Header({page}) {
   const [open, setOpen] = useState(false);
   const menu = useRef(null);
 
@@ -18,12 +19,11 @@ export default function Header() {
     };
   }, []);
 
-  return <header>
-    <a href="#home" aria-label="Bothfold home"><img width="459" height="100" src="/marks/bothfold-velvet.svg" alt="bothfold"/></a>
+  return <header className={page === 'services' ? 'on-ink' : undefined}>
+    <a href={page ? '/' : '#home'} aria-label="Bothfold home"><img width="459" height="100" src={page === 'services' ? '/marks/bothfold-pollen.svg' : '/marks/bothfold-velvet.svg'} alt="bothfold"/></a>
     <nav id="links" aria-label="Main" className={open ? 'open' : undefined}>
-      <a href="#work">Work</a>
-      <a href="#services">Services</a>
-      <a href="#process">Process</a>
+      <a href="/#work">Work</a>
+      <a href="/services/" aria-current={page === 'services' ? 'page' : undefined}>Services</a>
     </nav>
     <a href="#brief" className="action">Start a project</a>
     <button type="button" id="menu" ref={menu} aria-controls="links" aria-expanded={open} onClick={() => setOpen(o => !o)}>{open ? 'Close' : 'Menu'}</button>
