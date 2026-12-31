@@ -18,11 +18,11 @@ Deploy the contents of `dist/` to any static host, served from the domain root.
 ## Files
 
 - `index.html` and `services/index.html` are the page shells; `src/main.jsx` mounts `src/App.jsx` (home) and `src/services.jsx` mounts `src/ServicesPage.jsx`.
-- `src/components/` has one component per section. Section content lives at the top of each file; the services, used in the opening, both pages and the footer, are in `src/lib/services.js`.
+- `src/components/` has one component per section. Section content lives at the top of each file; the services, used on both pages, are in `src/lib/services.js`.
 - `src/lib/` also holds the WebGL scenes: `philosophy.js` (Philosophy route) and `charms.js` (Services page). Each takes over its section's DOM once it starts, so those components render once and keep no state. `ribbons.js` draws the background of "Start a project" on a 2D canvas.
 - `src/style.css` holds the colours, type settings, layout and motion for both pages.
 - `public/marks` has the wordmark and compact mark. Files named velvet, pool and pit use Morello, Verdigris and Ink respectively.
-- `public/fonts` has Anybody Variable (WOFF2) with its SIL Open Font Licence.
+- `public/fonts` has Bothfold Shear, the custom display face (capitals, figures and basic punctuation only), and Anybody Variable with its SIL Open Font Licence. Headlines use the `.shear` class and `Typeset.jsx`, which hand-kerns a few pairs; names, links and the form use `.support` in Anybody.
 - `public/images` has the identity photographs.
 
 ## Contact

@@ -1,20 +1,24 @@
 @font-face{font-family:Anybody;src:url('/fonts/anybody-latin-standard-normal.woff2') format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap;font-style:normal}
+/* Bothfold Shear: the display cut, one weight, capitals only. Its caps sit exactly mid-line: .16em clear above and below at 1.04. */
+@font-face{font-family:'Bothfold Shear';src:url('/fonts/BothfoldShear-Regular.woff2') format('woff2');font-weight:400;font-display:block;font-style:normal}
 :root{--ink:#071F1C;--morello:#550D26;--verdigris:#B6EBD9;--chalk:#F2F1E7;--pollen:#E6EE87;--g:3vw;--scroll:0;--ease:cubic-bezier(.22,.77,.18,1);--nav:clamp(68px,6vw,108px);
 /* shared by every section: title size, top spacing, subheading, description text, and two speeds */
 --title:8.6vw;--top:3.4vw;--sub:clamp(28px,2.35vw,56px);--copy:clamp(15px,1.08vw,24px);--fast:.24s;--slow:.7s}
 *{box-sizing:border-box;font-synthesis:none}
 html{scroll-behavior:smooth;scroll-padding-top:0}
 body,figure,h1,h2,h3,p{margin:0}
-body{font:440 clamp(19px,1.8vw,40px)/1.26 Anybody,Arial,sans-serif;font-variation-settings:"wdth" 94;letter-spacing:-.012em;color:var(--ink);background:var(--verdigris)}
+body{font:430 clamp(19px,1.8vw,40px)/1.4 Anybody,Arial,sans-serif;font-variation-settings:"wdth" 97;letter-spacing:-.004em;color:var(--ink);background:var(--verdigris)}
 ::selection{color:var(--ink);background:var(--pollen)}
 a,button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
 a{text-decoration:none}button{cursor:pointer}button{border:0;padding:0;background:none}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid currentColor;outline-offset:5px}
-img{display:block;max-width:100%;height:auto}h2,h3{font-weight:680;line-height:.96;letter-spacing:-.033em;font-variation-settings:"wdth" 83}h2{font-size:var(--title)}h3{font-size:var(--sub)}
-.poster{font-weight:800;font-variation-settings:"wdth" 61;text-transform:uppercase;letter-spacing:.003em;line-height:.93}
+img{display:block;max-width:100%;height:auto}h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.018em;font-variation-settings:"wdth" 100}h2{font-size:var(--title)}h3{font-size:var(--sub)}
+.shear{font-family:'Bothfold Shear',Impact,sans-serif;font-weight:400;font-stretch:normal;font-variation-settings:normal;font-kerning:normal;text-transform:uppercase;letter-spacing:0;line-height:1.04}
+/* supporting headings: Anybody at its natural width, so the display cut has something quiet to stand against */
+.support{font-weight:590;font-variation-settings:"wdth" 100;letter-spacing:-.022em;line-height:1.1}
 .skip{position:fixed;top:-200px;left:12px;z-index:30;background:var(--pollen);padding:12px}
 .skip:focus{top:12px}
-header{font-size:clamp(12px,1vw,23px);font-variation-settings:"wdth" 116;text-transform:uppercase;letter-spacing:.045em;font-weight:610}
+header{font-size:clamp(12px,1vw,23px);font-variation-settings:"wdth" 112;text-transform:uppercase;letter-spacing:.035em;font-weight:560}
 header{height:var(--nav);color:var(--morello);display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 var(--g);z-index:4}
 header img{width:clamp(140px,13vw,380px)}header nav{display:flex;gap:3vw}
 header nav a,.action{position:relative;padding-block:12px}header nav a:after,.action:after{content:'';position:absolute;bottom:6px;left:0;width:100%;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform var(--fast) var(--ease)}
@@ -22,54 +26,47 @@ header nav a:hover:after,header nav a[aria-current]:after,.action:hover:after{tr
 header.on-ink{background:var(--ink);color:var(--chalk)}
 .hero{position:relative;height:max(calc(100svh - var(--nav)),47vw);isolation:isolate;overflow:clip;color:var(--morello)}
 .photo,.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.photo{z-index:-1;background:var(--morello)}.photo img{transform:scale(calc(1 + var(--scroll)*.1)) translateY(calc(var(--scroll)*9%))}
-.hero h1{font-size:16.1vw;line-height:.9;letter-spacing:-.006em}
-.design,.engineering{display:flex;align-items:center;background:var(--verdigris);width:max-content;padding:1.5vw 2.3vw .2vw;position:relative}
-.design{padding-left:var(--g);transform:translateX(calc(-13vw * var(--scroll)));animation:arrive .68s var(--ease) both}
-.cross{font-size:.96em;font-variation-settings:"wdth" 100;font-weight:680;margin-left:1.6vw;line-height:.8;transition:transform var(--fast) var(--ease);transform:rotate(calc(var(--scroll)*90deg))}
+.hero h1{font-size:15.05vw}
+.design,.engineering{display:flex;align-items:center;background:var(--verdigris);width:max-content;padding:.27vw 2.3vw;position:relative}
+.design{padding-left:calc(var(--g) - .017em);transform:translateX(calc(-13vw * var(--scroll)));animation:arrive .68s var(--ease) both}
+.cross{font-size:.77em;margin-left:1.4vw;line-height:1;transition:transform var(--fast) var(--ease);transform:rotate(calc(var(--scroll)*90deg))}
 .engineering{margin-left:auto;padding-right:var(--g);transform:translateX(calc(13vw * var(--scroll)));animation:arrive .68s .085s var(--ease) backwards}
 @keyframes arrive{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 
-/* Footer: what we make and where to go, then the strands fold into the wordmark */
-footer{padding:5vw var(--g) var(--g);background:var(--morello);color:var(--verdigris)}
-.foot-links{display:grid;grid-template-columns:58vw 1fr;font-size:4.6vw}
+/* Footer: where to go, then the strands land on the wordmark */
+footer{padding:7vw var(--g) var(--g);background:var(--morello);color:var(--verdigris)}
+.foot-links{font-size:2.9vw}
 .foot-links nav{display:grid;gap:0;align-content:start;justify-items:start}
-.foot-links nav+nav{color:var(--pollen)}
-.foot-links a{padding:.1em .22em .02em;margin-left:-.22em;background:linear-gradient(currentColor,currentColor) 0 0/100% 0 no-repeat;transition:background-size var(--fast) var(--ease)}
+.foot-links a{padding:.28em .3em;margin-left:-.3em;background:linear-gradient(currentColor,currentColor) 0 0/100% 0 no-repeat;transition:background-size var(--fast) var(--ease)}
 .foot-links a:after{display:none}
 .foot-links a:hover,.foot-links a:focus-visible{background-size:100% 100%}
 .foot-links a:hover,.foot-links a:focus-visible{background-image:linear-gradient(var(--verdigris),var(--verdigris));color:var(--morello)}
-.foot-links nav+nav a:hover,.foot-links nav+nav a:focus-visible{background-image:linear-gradient(var(--pollen),var(--pollen))}
 .foot-mark img{width:100%}
 @media(max-width:800px){
  :root{--g:5vw;--title:15vw;--top:10vw;--sub:clamp(26px,7.4vw,40px);--copy:16px}
  #menu{display:block;text-transform:uppercase;padding:1em 0}header img{width:clamp(120px,30vw,180px)}
- header nav{display:none;position:absolute;inset:100% 0 auto 0;background:var(--pollen);padding:5vw;gap:0;color:var(--morello)}header nav.open{display:grid}header nav a[aria-current]:after{display:none}header nav a{border-bottom:1px solid;padding:18px 0;font-size:6vw;letter-spacing:-.02em;font-variation-settings:"wdth" 83}
- .action{font-size:11px;letter-spacing:0;font-variation-settings:"wdth" 95}
- .hero{height:max(calc(91svh - var(--nav)),80vw)}.hero h1{font-size:17.2vw}.design,.engineering{padding-block:3vw 1vw}
+ header nav{display:none;position:absolute;inset:100% 0 auto 0;background:var(--pollen);padding:5vw;gap:0;color:var(--morello)}header nav.open{display:grid}header nav a[aria-current]:after{display:none}header nav a{border-bottom:1px solid;padding:18px 0;font-size:5.4vw;letter-spacing:0;font-variation-settings:"wdth" 110}
+ .action{font-size:11px;letter-spacing:0;font-variation-settings:"wdth" 110}
+ .hero{height:max(calc(91svh - var(--nav)),80vw)}.design,.engineering{padding-block:1.47vw}
 footer{padding-block:14vw 6vw}
- .foot-links{grid-template-columns:1fr;gap:9vw;font-size:8.8vw}
+ .foot-links{font-size:6.2vw}
 }
 @media(max-width:370px){header img{width:103px}.action{font-size:10px}#menu{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 
 .action{display:flex;align-items:center;gap:.4em}
-.cross{position:relative;top:-.085em}
-@media(max-width:800px){.hero h1{font-size:20.55vw}.hero{height:max(calc(100svh - var(--nav)),88vw)}.cross{margin-left:2vw}}
+@media(max-width:800px){.hero h1{font-size:18.8vw}.hero{height:max(calc(100svh - var(--nav)),88vw)}.cross{margin-left:2vw}}
 @media(scripting:none) and (max-width:800px){#menu{display:none}header{height:auto;flex-wrap:wrap;padding-block:20px;gap:20px}header nav{display:flex;position:static;order:3;width:100%;justify-content:space-between;background:none;padding:0}header nav a{font-size:14px;padding:0}}
-/* what we sell, on the opening screen */
-.offer{list-style:none;margin:0;position:absolute;left:0;bottom:0;width:max-content;padding:1.5vw 2.3vw 1.1vw var(--g);background:var(--verdigris);font-size:min(2.9vw,5.4svh);line-height:1.04}
-.offer a{background:linear-gradient(currentColor,currentColor) 0 92%/0 .07em no-repeat;transition:background-size var(--fast) var(--ease)}.offer a:hover,.offer a:focus-visible{background-size:100% .07em}
-@media(max-width:800px){.offer{font-size:7.4vw;padding:4vw 5vw 3vw var(--g)}}
 /* Two strands, design and engineering, run through the page: out of the hero's ×, through Philosophy,
-   round "Want more?", behind the lit service and into the closing wordmark. */
-.strands,.phi-strands,.svc-strands,.closing{display:block;pointer-events:none;overflow:visible}
-.strands path,.phi-strands path,.svc-strands path,.closing path,.arc path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+   and at the end into the closing wordmark. */
+.strands,.phi-strands,.closing{display:block;pointer-events:none;overflow:visible}
+.strands path,.phi-strands path,.closing path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
 .s-design{stroke:var(--verdigris)}.s-eng{stroke:var(--pollen)}
 .strands{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 calc(100% - var(--scroll)*250%) 0)}
 .strands-narrow{display:none}
 .photo:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--ink));opacity:calc(var(--scroll)*1.6)}
-.foot-top{position:relative;padding-bottom:9vw}
-.closing{position:absolute;left:calc(-1*var(--g));top:-5vw;width:calc(100% + 2*var(--g));height:calc(100% + 5vw)}
+.foot-top{position:relative;padding-bottom:12vw}
+.closing{position:absolute;left:calc(-1*var(--g));top:-7vw;width:calc(100% + 2*var(--g));height:calc(100% + 7vw)}
 .foot-links{position:relative}
 @media(max-width:800px){.foot-top{padding-bottom:20vw}.closing{top:-14vw;height:calc(100% + 14vw)}}
 @media(max-width:800px),(max-aspect-ratio:1/1){.strands-wide{display:none}.strands-narrow{display:block}}
@@ -82,9 +79,9 @@ footer{padding-block:14vw 6vw}
 @keyframes unfold{from{transform:scaleY(1)}to{transform:scaleY(0)}}
 @keyframes draw{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 /* Featured work — positions from the ROVE reference (1450 x 506 collage), mirrored so the title sits left */
-#work{position:relative;padding:var(--top) var(--g) 0;color:var(--morello);overflow:hidden}
+#work{position:relative;padding:9vw var(--g) 0;color:var(--morello);overflow:hidden}
 .collage{position:relative;aspect-ratio:1450/506}
-#work h2{position:absolute;left:0;top:0;width:66.2%;line-height:.74;white-space:nowrap;margin-top:-.04em}
+#work h2{position:absolute;left:0;top:0;width:66.2%;font-size:8.8vw;white-space:nowrap;margin:-.16em 0 0 -.017em}
 .card{position:absolute;overflow:hidden;background:var(--morello);isolation:isolate;margin:0}
 .card-a{left:67.59%;top:0;width:32.41%;height:28.85%}
 .card-b{left:67.58%;top:32.81%;width:19.45%;height:23.91%}
@@ -99,67 +96,54 @@ footer{padding-block:14vw 6vw}
 
 @supports(animation-timeline:view()){.card{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
 @keyframes lift{from{opacity:0;translate:0 6vw;scale:.94}to{opacity:1;translate:0 0;scale:1}}
-.more{position:relative;display:block;height:clamp(110px,9vw,240px);margin:.8vw calc(-1 * var(--g)) 0;color:var(--morello);border-bottom:2px solid}
-.arc{position:absolute;right:0;top:0;width:25vw;height:100%;overflow:visible}.arc path{stroke:var(--morello)}.arc .arc-ink{stroke:var(--ink)}
-.more .poster{position:absolute;right:2.5vw;top:3vw;font-size:2.9vw;line-height:1;transition:color var(--fast)}
-.peek{position:absolute;right:22vw;top:3.2vw;width:13.5vw;transition:transform var(--fast) var(--ease)}
-.more:hover .peek{transform:translateY(-1.4vw) rotate(-6deg)}
-.more:hover .poster{color:var(--ink)}
 @media(max-width:800px){
  .collage{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:3vw}
  #work h2,.card{position:relative;inset:auto;width:auto;height:auto}
- #work h2{grid-column:1/3;line-height:.85;white-space:normal}
+ #work h2{grid-column:1/3;font-size:15.2vw;margin:-.1em 0 -.1em -.017em}
  .card-a,.card-c,.card-e{grid-column:1/3}.card-a{grid-row:2}.card-b{grid-row:3;grid-column:1}.card-d{grid-row:3;grid-column:2}.card-c{grid-row:4}.card-e{grid-row:5}
 
  .card-a{aspect-ratio:470/146}.card-b,.card-d{aspect-ratio:4/3}.card-c{aspect-ratio:480/396}.card-e{aspect-ratio:460/228}
-
- .more{height:34vw;margin-top:6vw}.arc{width:62vw}.more .poster{font-size:7vw;top:8vw;right:var(--g)}.peek{right:55vw;width:30vw;top:9vw}
 }
 
-/* Our services — what we sell, always readable; the lit row folds out */
-#services{position:relative;background:var(--ink);color:var(--chalk);padding:var(--top) 0 14vw;isolation:isolate}
-#services h2{line-height:.74;margin:-.04em var(--g) 4vw;color:var(--pollen)}
-.svc-strands{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.svc-list{list-style:none;margin:0;padding:0;border-bottom:1px solid rgba(242,241,231,.25)}
-.svc{position:relative;border-top:1px solid rgba(242,241,231,.25);display:grid;grid-template-columns:1fr 30.5vw;align-items:center;padding-right:var(--g);isolation:isolate;transition:color var(--fast)}
-.svc h3{font-size:5.6vw;letter-spacing:0}
-.svc h3 a{display:block;padding:1.9vw 0 1.6vw var(--g);line-height:.93}
+/* Our services — carries on from Featured work: same ground, same title, and a lit row in the cards' colour */
+#services{color:var(--morello);padding:15vw 0 20vw}
+#services h2{font-size:8.8vw;margin:-1.4vw var(--g) 5.6vw calc(var(--g) - .012em)}
+.svc-list{list-style:none;margin:0;padding:0}
+.svc{position:relative;display:grid;grid-template-columns:1fr 24vw;align-items:center;padding-right:var(--g);isolation:isolate;transition:color var(--fast)}
+.svc h3{font-size:3.2vw}
+.svc h3 a{display:block;padding:3.4vw 0 3.4vw var(--g)}
 .svc h3 a:focus-visible{outline-offset:-6px}
 .svc h3 a:after{content:'';position:absolute;inset:0} /* the whole row is the link */
-.svc-text{font-size:clamp(16px,1.3vw,30px);line-height:1.35}
+.svc-text{font-size:clamp(16px,1.4vw,32px);line-height:1.4}
 /* the block unfolds with the same slanted edge as the section folds */
-.svc:before{content:'';position:absolute;inset:-1px 0;z-index:-1;background:var(--verdigris);clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path var(--fast) var(--ease)}
-.svc:nth-child(even):before{background:var(--pollen)}
-.svc.open{color:var(--morello)}
+.svc:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--morello);clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path var(--fast) var(--ease)}
+.svc.open{color:var(--verdigris)}
 .svc.open:before{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:svc-open .45s var(--ease)}
 @keyframes svc-open{from{clip-path:polygon(0 0,100% 0,100% 0,0 0)}45%{clip-path:polygon(0 0,100% 0,100% 100%,0 25%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
 @media(max-width:800px){
- #services{padding-bottom:22vw}#services h2{margin-bottom:9vw}
- .svc{display:block;padding:0}.svc h3{font-size:8.8vw}.svc h3 a{padding:5vw 0 1.5vw var(--g)}
- .svc-text{padding:0 18vw 5vw var(--g)}
+ #services{padding:30vw 0 38vw}#services h2{font-size:15.2vw;margin-block:-2.3vw 9.7vw}
+ .svc{display:block;padding:0}.svc h3{font-size:6.2vw}.svc h3 a{padding:7vw var(--g) 1.2vw}
+ .svc-text{padding:0 var(--g) 6.4vw;font-size:clamp(14.5px,3.95vw,24px);font-variation-settings:"wdth" 95}
 }
-@media(prefers-reduced-motion:reduce){.svc-strands{display:none}}
 
 /* Start a project — the counterpart to the opening: the two words fold together, then a sentence to fill in */
 #brief{position:relative;background:var(--pollen);color:var(--morello);padding:2.4vw 0 13vw}
 .closer{position:relative;overflow:clip;background:var(--morello);isolation:isolate}
 .closer canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.closer h2{font-size:16.1vw;line-height:.9;letter-spacing:-.006em}
-.closer span{display:block;width:max-content;background:var(--pollen);padding:1.5vw 2.3vw .2vw}
+.closer h2{font-size:13.6vw}
+.closer h2>span{display:block;width:max-content;background:var(--pollen);padding:1.02vw 2.3vw}
 .closer .start{padding-left:var(--g)}.closer .project{margin-left:auto;padding-right:var(--g)}
-#brief form{margin-top:4.4vw}
-.line{display:grid;grid-template-columns:39vw 1fr;align-items:start;padding:0 var(--g);margin-bottom:2.6vw;font-size:6.2vw}
-.line label{line-height:1;padding-top:.06em}
-.answer{position:relative;padding-bottom:1.9vw}
-.answer textarea,.answer input{display:block;width:100%;border:0;border-radius:0;background:none;padding:.06em 0 0;margin:0;resize:none;overflow:hidden;outline:0;color:var(--ink);font-size:1em;font-weight:800;letter-spacing:.003em;line-height:1}
+#brief form{margin-top:9vw}
+.line{display:grid;grid-template-columns:39vw 1fr;align-items:start;padding:0 var(--g);margin-bottom:6vw;font-size:3.5vw}
+.line label{padding-top:1.4vw}
+.answer{position:relative;padding-bottom:1.3vw}
+.answer textarea,.answer input{display:block;width:100%;border:0;border-radius:0;background:none;padding:1.4vw 0 1.25vw;margin:0;resize:none;overflow:hidden;outline:0;color:var(--ink);font-size:1em;line-height:1.1}
 .answer ::placeholder{color:var(--ink);opacity:.62}
-.is-mid textarea{font-size:.6em;line-height:1.05}.is-long textarea{font-size:.34em;line-height:1.15}
-.braid{position:absolute;left:0;bottom:0;width:100%;height:1.7vw;overflow:visible}
-.braid path{fill:none;stroke:var(--morello);stroke-width:2;vector-effect:non-scaling-stroke;transform-origin:50% 50%;transform:scaleY(.55);transition:transform var(--slow) var(--ease)}
-.braid path+path{stroke:var(--ink)}
-.answer:focus-within .braid path{transform:scaleY(1);stroke-width:3}
-.filled .braid path,.filled .answer:focus-within .braid path{transform:scaleY(.01)}
-.send{position:relative;isolation:isolate;display:block;width:100%;text-align:left;margin-top:4.4vw;padding:1.7vw var(--g) 1.3vw;background:var(--ink);color:var(--pollen);font-size:6.2vw;font-weight:800;line-height:.93;letter-spacing:.003em;transition:color var(--fast)}
+.is-mid textarea{font-size:.8em;line-height:1.2}.is-long textarea{font-size:.6em;line-height:1.35;letter-spacing:-.01em}
+/* one solid rule under each answer; it doubles in weight while you write */
+.answer:after{content:'';position:absolute;left:0;bottom:0;width:100%;height:.8vw;background:var(--morello);transform:scaleY(.5);transform-origin:50% 100%;transition:transform var(--fast) var(--ease)}
+.answer:focus-within:after{transform:none}
+.send{position:relative;isolation:isolate;display:block;width:100%;text-align:left;margin-top:9vw;padding:2.45vw var(--g);background:var(--ink);color:var(--pollen);font-size:3.5vw;transition:color var(--fast)}
 .send+.send{margin-top:0;border-top:1px solid rgba(242,241,231,.25)}
 .send:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--verdigris);clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path var(--fast) var(--ease)}
 .send:hover,.send:focus-visible{color:var(--morello)}
@@ -167,18 +151,18 @@ footer{padding-block:14vw 6vw}
 .send:focus-visible{outline-offset:-8px}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
  .closer .start{animation:fold-right linear both}.closer .project{animation:fold-left linear both}
- .closer{view-timeline:--closer block}.closer span{animation-timeline:--closer!important;animation-range:entry 0% cover 48%!important}
+ .closer{view-timeline:--closer block}.closer h2>span{animation-timeline:--closer!important;animation-range:entry 0% cover 48%!important}
 }}
 @keyframes fold-right{from{transform:translateX(-30vw)}to{transform:none}}
 @keyframes fold-left{from{transform:translateX(30vw)}to{transform:none}}
 @media(max-width:800px){
  #brief{padding:5vw 0 20vw}
- .closer{padding-bottom:26vw}.closer h2{font-size:20.55vw}.closer span{padding-block:3vw 1vw}
- #brief form{margin-top:11vw}
- .line{display:block;font-size:11vw;margin-bottom:8vw}.line label{display:block;margin-bottom:.12em}
- .answer{padding-bottom:4.4vw}.braid{height:3.6vw}
- .send{margin-top:12vw;padding:5vw var(--g) 4vw;font-size:13vw}
- .is-long textarea{font-size:.5em}
+ .closer{padding-bottom:26vw}.closer h2{font-size:18vw}.closer h2>span{padding-block:1.89vw}
+ #brief form{margin-top:18vw}
+ .line{display:block;font-size:7vw;margin-bottom:14vw}.line label{display:block;padding-top:2.4vw}.answer textarea,.answer input{padding:2.4vw 0 3.4vw}
+ .answer{padding-bottom:3vw}.answer:after{height:1.6vw}
+ .send{margin-top:18vw;padding:6.4vw var(--g);font-size:7.5vw}
+ .is-long textarea{font-size:.68em}
 }
 
 /* Services page — charms on a chain (after amitchdesign.com) */
@@ -189,9 +173,9 @@ footer{padding-block:14vw 6vw}
 @keyframes appear{from{opacity:0}}
 #charms canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--under));display:block;touch-action:pan-y}
 .chm-top{position:absolute;inset:var(--top) 0 calc(var(--under) + 2vw);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:2em;padding:0 var(--g);z-index:2;pointer-events:none}
-.chm-top h1{font-size:min(var(--title),15svh);line-height:.74;margin-top:-.04em;color:var(--pollen)}
+.chm-top h1{font-size:min(7.4vw,13svh);margin:-.16em 0 0 -.012em;color:var(--pollen)}
 .chm-list{list-style:none;margin:0;padding:0;display:flex;width:100%;justify-content:space-between;gap:2.2vw;pointer-events:auto}
-.chm-list button{font-size:clamp(12px,1vw,23px);font-variation-settings:"wdth" 116;text-transform:uppercase;letter-spacing:.045em;font-weight:610}
+.chm-list button{font-size:clamp(12px,1vw,23px);font-variation-settings:"wdth" 112;text-transform:uppercase;letter-spacing:.035em;font-weight:560}
 .chm-list button{position:relative;padding-block:12px}
 .chm-list button:after{content:'';position:absolute;bottom:6px;left:0;width:100%;height:2px;background:var(--pollen);transform:scaleX(0);transform-origin:left;transition:transform var(--fast) var(--ease)}
 .chm-list button:hover,.chm-list button.hot,.chm-list button[aria-expanded=true]{color:var(--pollen)}
@@ -200,7 +184,7 @@ footer{padding-block:14vw 6vw}
 .chm-tags{list-style:none;margin:0;padding:0}
 #charms:not(.live,.flat) .chm-tags{visibility:hidden} /* while the charms load */
 .chm-tags h2{font-size:clamp(20px,1.6vw,36px);line-height:1}
-.chm-tags p{font-size:var(--copy);line-height:1.3;margin-top:.5em}
+.chm-tags p{font-size:var(--copy);line-height:1.4;margin-top:.5em}
 /* without WebGL: a plain list */
 #charms.flat{height:auto;max-height:none;padding:9vw var(--g) 8vw}
 #charms.flat .chm-top{position:static;padding:0}
@@ -217,7 +201,7 @@ footer{padding-block:14vw 6vw}
 .live .chm-tags li.hot div:before,.live .chm-tags:not(:has(.hot)) li.open div:before{animation:svc-open .45s var(--ease)}
 @media(max-width:800px){
  #charms{--under:0vw;height:max(calc(100svh - var(--nav)),480px)}
- .chm-top{bottom:14vw}
+ .chm-top{bottom:14vw}.chm-top h1{font-size:15.2vw}
  .chm-list{flex-wrap:wrap;justify-content:flex-start;gap:6px}
  .chm-list button{font-size:11px;padding:.8em .95em;border:1px solid rgba(242,241,231,.3)}.chm-list button:after{display:none}
  .chm-list button[aria-expanded=true]{background:var(--pollen);color:var(--ink);border-color:var(--pollen)}
@@ -227,12 +211,11 @@ footer{padding-block:14vw 6vw}
 }
 /* The Bothfold Philosophy — pinned scroll journey (interaction after lainagency.com) */
 #philosophy{position:relative;background:var(--ink);color:var(--chalk)}
-#philosophy .phi-meta{font-size:clamp(10.5px,.78vw,16px);font-variation-settings:"wdth" 116;text-transform:uppercase;letter-spacing:.045em;font-weight:610;line-height:1.5}
-#philosophy .phi-title{font-size:4.7vw}
+#philosophy .phi-meta{font-size:clamp(10.5px,.78vw,16px);font-variation-settings:"wdth" 112;text-transform:uppercase;letter-spacing:.035em;font-weight:560;line-height:1.5}
+#philosophy .phi-title{font-size:4.2vw;letter-spacing:.012em;line-height:.96;margin:-.12em 0 0 -.017em}
 #philosophy .w{--to:var(--chalk)}#philosophy .w.phi-wd{--to:var(--verdigris)}#philosophy .w.phi-we{--to:var(--pollen)}
 #philosophy .phi-t{line-height:1}
-#philosophy .phi-tag{font-size:clamp(17px,1.3vw,29px);line-height:1.25;margin-top:.55em}
-#philosophy .phi-copy{font-size:var(--copy);line-height:1.38;opacity:.8;margin-top:.9em}
+#philosophy .phi-tag{font-size:clamp(17px,1.3vw,29px);line-height:1.4;margin-top:.55em}
 
 /* flat: reduced motion or no WebGL — the same four stages as a list */
 #philosophy:not(.is-live){padding:9vw var(--g) 10vw}
@@ -281,7 +264,7 @@ footer{padding-block:14vw 6vw}
 @media(max-width:800px),(max-aspect-ratio:1/1){
  .is-live .phi-head{right:var(--g)}
 
- #philosophy .phi-title{font-size:7.4vw}
+ #philosophy .phi-title{font-size:6.15vw;letter-spacing:.022em;line-height:1}
  .is-live .phi-grid{background-size:20% 100%}
  .is-live .phi-lead{left:0;top:16px;width:1px;height:46px;transform-origin:50% 0}
 

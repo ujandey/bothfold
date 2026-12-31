@@ -25,7 +25,6 @@ export default function App() {
       <Philosophy/>
       <Fold to="verdigris"/>
       <Work/>
-      <Fold to="ink"/>
       <Services onPick={setAsk}/>
       <Fold to="pollen"/>
       <Brief ask={ask}/>

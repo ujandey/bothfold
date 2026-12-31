@@ -1,12 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
+import Typeset from './Typeset.jsx';
 import {initRibbons} from '../lib/ribbons.js';
 
 const email = import.meta.env.PUBLIC_STUDIO_EMAIL?.trim();
-
-// Two strands under a field: braided while it is empty, folded into one line once it is filled.
-const wave = side => 'M' + Array.from({length: 121}, (_, i) => (i / 1.2).toFixed(2) + ' ' + (5 + side * 4 * Math.sin(i / 120 * Math.PI * 7)).toFixed(2)).join('L');
-const WAVES = [wave(1), wave(-1)];
-const Braid = () => <svg className="braid" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">{WAVES.map(d => <path key={d} d={d}/>)}</svg>;
 
 // The counterpart to the opening: there the two words pull apart, here they fold together (see .closer in
 // style.css). The brief is prepared on the visitor's device; nothing is sent or stored.
@@ -52,26 +48,24 @@ export default function Brief({ask = ''}) {
   return <section id="brief" aria-labelledby="brief-title">
     <div className="closer">
       <canvas ref={ribbons} aria-hidden="true"/>
-      <h2 className="poster" id="brief-title"><span className="start">Start a</span> <span className="project">Project</span></h2>
+      <h2 className="shear" id="brief-title"><span className="start"><Typeset>Start a</Typeset></span> <span className="project"><Typeset>Project</Typeset></span></h2>
     </div>
     <form onSubmit={save} noValidate>
-      <div className={(text ? 'line filled' : 'line') + size}>
-        <label className="poster" htmlFor="goal">We want to make</label>
+      <div className={'line' + size}>
+        <label className="support" htmlFor="goal">We want to make</label>
         <div className="answer">
-          <textarea className="poster" rows="1" maxLength="1800" id="goal" name="goal" required ref={goalEl} value={goal} placeholder="Something new"
+          <textarea className="support" rows="1" maxLength="1800" id="goal" name="goal" required ref={goalEl} value={goal} placeholder="Something new"
             onChange={e => { e.target.setCustomValidity(''); typed.current = e.target.value.trim() !== ''; setGoal(e.target.value); }}/>
-          <Braid/>
         </div>
       </div>
-      <div className={date.trim() ? 'line filled' : 'line'}>
-        <label className="poster" htmlFor="date">We need it by</label>
+      <div className="line">
+        <label className="support" htmlFor="date">We need it by</label>
         <div className="answer">
-          <input className="poster" id="date" name="date" maxLength="150" autoComplete="off" placeholder="Open to discussion" value={date} onChange={e => setDate(e.target.value)}/>
-          <Braid/>
+          <input className="support" id="date" name="date" maxLength="150" autoComplete="off" placeholder="Open to discussion" value={date} onChange={e => setDate(e.target.value)}/>
         </div>
       </div>
-      <button type="submit" className="send poster"><span aria-live="polite">{saved ? 'Brief saved' : 'Save brief'}</span></button>
-      {email && <a className="send poster" href={'mailto:' + email + '?subject=Project%20brief&body=' + encodeURIComponent(text ? summary : '')}>Email bothfold</a>}
+      <button type="submit" className="send support"><span aria-live="polite">{saved ? 'Brief saved' : 'Save brief'}</span></button>
+      {email && <a className="send support" href={'mailto:' + email + '?subject=Project%20brief&body=' + encodeURIComponent(text ? summary : '')}>Email bothfold</a>}
     </form>
   </section>;
 }

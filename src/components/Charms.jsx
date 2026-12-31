@@ -1,4 +1,5 @@
 import {useEffect, useRef} from 'react';
+import Typeset from './Typeset.jsx';
 import {services} from '../lib/services.js';
 
 // The Services page: four brand charms on a two-colour chain. Each menu item drives its charm.
@@ -16,7 +17,7 @@ export default function Charms() {
 
   return <section id="charms" aria-labelledby="charms-title" ref={ref}>
     <div className="chm-top">
-      <h1 className="poster" id="charms-title">Our services</h1>
+      <h1 className="shear" id="charms-title"><Typeset>Our services</Typeset></h1>
       <ul className="chm-list" aria-label="Services">
         {services.map(s => <li key={s.slug}><button type="button" aria-expanded="false" aria-controls={s.slug}>{s.title}</button></li>)}
       </ul>

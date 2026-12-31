@@ -329,7 +329,7 @@ export async function initCharms(section) {
   });
   section.addEventListener('keydown', e => { if (e.key === 'Escape' && open >= 0) setOpen(open); });
 
-  // /services/#branding opens that service, from a link elsewhere or in this page's footer
+  // /services/#branding opens that service, from a link elsewhere
   const fromHash = () => { const i = tags.findIndex(t => '#' + t.id === location.hash); if (i >= 0 && i !== open) { kick(i); setOpen(i); } };
   addEventListener('hashchange', fromHash);
 
